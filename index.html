@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#991b1b">
     <meta name="description" content="Renta Facil: aplicación móvil para el control de alquileres, alertas de vencimiento 3 días antes y notificaciones por WhatsApp.">
+    <link rel="manifest" href="./manifest.json">
     <title>Renta Facil</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -49,7 +50,7 @@
     <div class="max-w-lg mx-auto min-h-screen bg-gray-50 shadow-xl relative flex flex-col">
 
         <!-- Header Superior Fijo -->
-        <header class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 pt-5 pb-8 rounded-b-3xl shadow-md">
+        <header class="bg-gradient-to-r from-red-800 to-rose-900 text-white px-5 pt-5 pb-8 rounded-b-3xl shadow-md">
             <div class="flex justify-between items-start gap-2 mb-3">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
@@ -363,7 +364,7 @@
         let currentWaType = 'reminder';
 
         // Ícono SVG minimalista (casa con signo de pesos $) en base64 para el manifest.json de la PWA / APK
-        const PWA_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#059669"/><path d="M256 96L88 232h48v168h240V232h48L256 96z" fill="#ffffff"/><text x="256" y="346" text-anchor="middle" font-family="Arial, sans-serif" font-size="168" font-weight="900" fill="#059669">$</text></svg>`;
+        const PWA_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#991b1b"/><path d="M256 96L88 232h48v168h240V232h48L256 96z" fill="#ffffff"/><text x="256" y="346" text-anchor="middle" font-family="Arial, sans-serif" font-size="168" font-weight="900" fill="#991b1b">$</text></svg>`;
         const PWA_ICON_BASE64 = 'data:image/svg+xml;base64,' + btoa(PWA_ICON_SVG);
 
         // Objeto Manifest para PWA / PWABuilder
@@ -375,7 +376,7 @@
             display: "standalone",
             orientation: "portrait",
             background_color: "#f3f4f6",
-            theme_color: "#059669",
+            theme_color: "#991b1b",
             icons: [
                 {
                     src: PWA_ICON_BASE64,
@@ -420,20 +421,24 @@ self.addEventListener('fetch', event => {
 });
 `;
 
-        // Inyectar manifest.json dinámico mediante Blob URL
+        // Inyectar manifest.json dinámico solo si se abre localmente (file://)
         function injectDynamicManifest() {
-            const manifestBlob = new Blob([JSON.stringify(MANIFEST_OBJECT)], { type: 'application/json' });
-            const manifestURL = URL.createObjectURL(manifestBlob);
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = manifestURL;
-            document.head.appendChild(link);
+            if (location.protocol === 'file:') {
+                const manifestBlob = new Blob([JSON.stringify(MANIFEST_OBJECT)], { type: 'application/json' });
+                const manifestURL = URL.createObjectURL(manifestBlob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            }
         }
 
-        // Registrar Service Worker si el entorno lo permite
+        // Registrar Service Worker si el navegador lo soporta y no es file://
         function registerServiceWorker() {
-            if ('serviceWorker' in navigator && location.protocol === 'https:') {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(err => {
+                    console.warn('No se pudo registrar el Service Worker:', err);
+                });
             }
         }
 
