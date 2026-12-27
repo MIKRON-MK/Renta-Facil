@@ -57,11 +57,11 @@
                         <svg class="w-8 h-8 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
                             <rect width="64" height="64" rx="14" fill="rgba(255,255,255,0.2)"/>
                             <path d="M32 13L12 29h6v18h28V29h6L32 13z" fill="#ffffff"/>
-                            <text x="32" y="42" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#059669">$</text>
+                            <text x="32" y="42" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#991b1b">$</text>
                         </svg>
                         <span>Renta Facil</span>
                     </h1>
-                    <p class="text-emerald-100 text-xs mt-0.5" id="currentDateDisplay"></p>
+                    <p class="text-rose-100 text-xs mt-0.5" id="currentDateDisplay"></p>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button onclick="openApkModal()" title="Exportar / Crear APK"
@@ -69,7 +69,7 @@
                         <i class="fa-brands fa-android text-sm"></i> <span class="hidden sm:inline">Crear APK</span>
                     </button>
                     <button onclick="openTenantModal()" 
-                        class="bg-white text-emerald-700 hover:bg-emerald-50 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-full shadow-sm transition active:scale-95 flex items-center gap-1">
+                        class="bg-white text-red-800 hover:bg-rose-50 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-full shadow-sm transition active:scale-95 flex items-center gap-1">
                         <i class="fa-solid fa-plus"></i> Nuevo
                     </button>
                 </div>
@@ -135,7 +135,7 @@
 
             <!-- Filtros tipo Pill -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar py-3 mt-1" id="filterContainer">
-                <button onclick="setFilter('all')" data-filter="all" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-emerald-600 text-white">
+                <button onclick="setFilter('all')" data-filter="all" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-red-800 text-white">
                     Todos (<span id="countAll">0</span>)
                 </button>
                 <button onclick="setFilter('upcoming')" data-filter="upcoming" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
@@ -166,7 +166,7 @@
 
         <!-- Botón Flotante (FAB) para Agregar en Móvil -->
         <button onclick="openTenantModal()" aria-label="Agregar inquilino"
-            class="fixed bottom-6 right-6 md:right-[calc(50%-220px)] w-14 h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg flex items-center justify-center text-2xl transition transform active:scale-90 z-30">
+            class="fixed bottom-6 right-6 md:right-[calc(50%-220px)] w-14 h-14 bg-red-800 hover:bg-red-900 text-white rounded-full shadow-lg flex items-center justify-center text-2xl transition transform active:scale-90 z-30">
             <i class="fa-solid fa-plus"></i>
         </button>
 
@@ -736,7 +736,7 @@ self.addEventListener('fetch', event => {
             currentFilter = filterKey;
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 if (btn.dataset.filter === filterKey) {
-                    btn.className = 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-emerald-600 text-white';
+                    btn.className = 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-red-800 text-white';
                 } else {
                     btn.className = 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50';
                 }
