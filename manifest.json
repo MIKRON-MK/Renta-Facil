@@ -1,4 +1,5 @@
 {
+  "id": "renta-facil",
   "name": "Renta Facil",
   "short_name": "Renta Facil",
   "description": "Renta Facil: control mensual de alquileres con alertas 3 días antes y envío por WhatsApp.",
@@ -9,15 +10,15 @@
   "theme_color": "#991b1b",
   "icons": [
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzk5MWIxYiIvPjxwYXRoIGQ9Ik0yNTYgOTZMODggMjMyaDQ4djE2OGgyNDBWMjMyaDQ4TDI1NiA5NnoiIGZpbGw9IiNmZmZmZmYiLz48dGV4dCB4PSIyNTYiIHk9IjM0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2OCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzk5MWIxYiI+JDwvdGV4dD48L3N2Zz4=",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzk5MWIxYiIvPjxwYXRoIGQ9Ik0yNTYgOTZMODggMjMyaDQ4djE2OGgyNDBWMjMyaDQ4TDI1NiA5NnoiIGZpbGw9IiNmZmZmZmYiLz48dGV4dCB4PSIyNTYiIHk9IjM0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2OCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzk5MWIxYiI+JDwvdGV4dD48L3N2Zz4=",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

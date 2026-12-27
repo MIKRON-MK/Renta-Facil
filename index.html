@@ -324,6 +324,12 @@
                 <button onclick="downloadServiceWorker()" class="py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
                     <i class="fa-solid fa-download"></i> Descargar sw.js
                 </button>
+                <button onclick="downloadPngIcon(192)" class="py-3 px-4 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-image"></i> Descargar icon-192.png
+                </button>
+                <button onclick="downloadPngIcon(512)" class="py-3 px-4 rounded-xl bg-rose-900 hover:bg-rose-950 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-image"></i> Descargar icon-512.png
+                </button>
             </div>
 
             <button onclick="closeApkModal()" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition">
@@ -369,6 +375,7 @@
 
         // Objeto Manifest para PWA / PWABuilder
         const MANIFEST_OBJECT = {
+            id: "renta-facil",
             name: "Renta Facil",
             short_name: "Renta Facil",
             description: "Renta Facil: control mensual de alquileres con alertas 3 días antes y envío por WhatsApp.",
@@ -379,15 +386,15 @@
             theme_color: "#991b1b",
             icons: [
                 {
-                    src: PWA_ICON_BASE64,
+                    src: "./icon-192.png",
                     sizes: "192x192",
-                    type: "image/svg+xml",
+                    type: "image/png",
                     purpose: "any maskable"
                 },
                 {
-                    src: PWA_ICON_BASE64,
+                    src: "./icon-512.png",
                     sizes: "512x512",
-                    type: "image/svg+xml",
+                    type: "image/png",
                     purpose: "any maskable"
                 }
             ]
@@ -1034,18 +1041,29 @@ self.addEventListener('fetch', event => {
             showToast('sw.js descargado');
         }
 
-        // Notificación Toast
-        let toastTimeout;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = msg;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 2800);
+        // Generar y descargar ícono PNG (192x192 o 512x512) desde el SVG para PWABuilder
+        function downloadPngIcon(size) {
+            const img = new Image();
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, size, size);
+                canvas.toBlob(function (blob) {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `icon-${size}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast(`icon-${size}.png descargado`);
+                }, 'image/png');
+            };
+            img.src = PWA_ICON_BASE64;
         }
 
         // Inicialización de la aplicación
