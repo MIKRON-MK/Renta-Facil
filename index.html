@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#991b1b">
-    <meta name="description" content="Renta Facil: aplicación móvil para el control de alquileres, alertas de vencimiento 3 días antes y notificaciones por WhatsApp.">
+    <meta name="description" content="Renta Fácil: aplicación móvil para el control de alquileres, alertas de vencimiento 3 días antes y notificaciones por WhatsApp.">
     <link rel="manifest" href="./manifest.json">
-    <title>Renta Facil</title>
+    <title>Renta Fácil</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
+    <!-- Font Awesome 6.4.0 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
@@ -46,29 +46,30 @@
 </head>
 <body class="text-gray-800 antialiased pb-24">
 
-    <!-- Contenedor Principal (Optimizado para móvil y centrado en escritorio) -->
+    <!-- Contenedor Principal (Diseño móvil centrado max-w-lg) -->
     <div class="max-w-lg mx-auto min-h-screen bg-gray-50 shadow-xl relative flex flex-col">
 
-        <!-- Header Superior Fijo -->
+        <!-- Header Degradado Rojo/Rosa -->
         <header class="bg-gradient-to-r from-red-800 to-rose-900 text-white px-5 pt-5 pb-8 rounded-b-3xl shadow-md">
             <div class="flex justify-between items-start gap-2 mb-3">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+                        <!-- Logo SVG minimalista de casa con signo $ -->
                         <svg class="w-8 h-8 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
                             <rect width="64" height="64" rx="14" fill="rgba(255,255,255,0.2)"/>
                             <path d="M32 13L12 29h6v18h28V29h6L32 13z" fill="#ffffff"/>
                             <text x="32" y="42" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#991b1b">$</text>
                         </svg>
-                        <span>Renta Facil</span>
+                        <span>Renta Fácil</span>
                     </h1>
                     <p class="text-rose-100 text-xs mt-0.5" id="currentDateDisplay"></p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="openApkModal()" title="Exportar / Crear APK"
+                    <button type="button" onclick="openApkModal()" title="Exportar / Crear APK y Respaldo"
                         class="bg-white/20 hover:bg-white/30 text-white border border-white/30 font-semibold text-xs px-3 py-2 rounded-full transition active:scale-95 flex items-center gap-1.5">
-                        <i class="fa-brands fa-android text-sm"></i> <span class="hidden sm:inline">Crear APK</span>
+                        <i class="fa-brands fa-android text-sm"></i> <span class="hidden sm:inline">APK / Datos</span>
                     </button>
-                    <button onclick="openTenantModal()" 
+                    <button type="button" onclick="openTenantModal()"
                         class="bg-white text-red-800 hover:bg-rose-50 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-full shadow-sm transition active:scale-95 flex items-center gap-1">
                         <i class="fa-solid fa-plus"></i> Nuevo
                     </button>
@@ -87,23 +88,21 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="btnTestAlert" onclick="testNotification()" class="hidden bg-white/20 hover:bg-white/30 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition active:scale-95">
+                    <button type="button" id="btnTestAlert" onclick="testNotification()" class="hidden bg-white/20 hover:bg-white/30 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition active:scale-95">
                         Probar alerta
                     </button>
-                    <button id="btnEnableAlert" onclick="requestNotificationPermission()" class="bg-amber-400 hover:bg-amber-300 text-gray-900 text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition active:scale-95">
+                    <button type="button" id="btnEnableAlert" onclick="requestNotificationPermission()" class="bg-amber-400 hover:bg-amber-300 text-gray-900 text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition active:scale-95">
                         Activar
                     </button>
                 </div>
             </div>
 
-            <!-- Panel de Resumen en Tiempo Real -->
+            <!-- Panel de Resumen (3 tarjetas) -->
             <div class="grid grid-cols-3 gap-2.5 mb-2.5">
-                <!-- Total Cobrado Mes -->
                 <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
                     <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-emerald-100 font-medium">Cobrado mes</p>
                     <p class="text-base sm:text-lg font-extrabold text-white mt-0.5 truncate" id="summaryCollected">$0</p>
                 </div>
-                <!-- Próximos a vencer (<= 3 días) -->
                 <div class="bg-amber-400/25 backdrop-blur-sm rounded-2xl p-3 border border-amber-300/30">
                     <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-100 font-medium">Por vencer</p>
                     <p class="text-base sm:text-lg font-extrabold text-white mt-0.5 flex items-center gap-1.5">
@@ -111,7 +110,6 @@
                         <i class="fa-solid fa-clock text-amber-200 text-xs"></i>
                     </p>
                 </div>
-                <!-- Vencidos -->
                 <div class="bg-rose-500/30 backdrop-blur-sm rounded-2xl p-3 border border-rose-300/30">
                     <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-rose-100 font-medium">Vencidos</p>
                     <p class="text-base sm:text-lg font-extrabold text-white mt-0.5 flex items-center gap-1.5">
@@ -121,7 +119,7 @@
                 </div>
             </div>
 
-            <!-- Categorías Superiores: Sumatorias de TOTAL RENTA e TOTAL INTERNET ($100 por inquilino) -->
+            <!-- 2 Tarjetas Inferiores: TOTAL RENTA y TOTAL INTERNET ($100 MXN fijos por inquilino) -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="bg-black/20 backdrop-blur-sm rounded-2xl px-3.5 py-3 border border-white/20 flex items-center justify-between gap-2">
                     <div>
@@ -148,34 +146,32 @@
         <section class="px-4 -mt-4 z-10">
             <div class="bg-white rounded-2xl shadow-sm p-2 flex items-center gap-2 border border-gray-100">
                 <i class="fa-solid fa-magnifying-glass text-gray-400 ml-2"></i>
-                <input type="text" id="searchInput" oninput="renderList()" placeholder="Buscar por nombre o propiedad..." 
+                <input type="text" id="searchInput" oninput="renderList()" placeholder="Buscar por nombre o propiedad..."
                     class="w-full py-1.5 text-sm bg-transparent focus:outline-none text-gray-700 placeholder-gray-400">
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden text-gray-400 hover:text-gray-600 px-2">
+                <button type="button" id="clearSearchBtn" onclick="clearSearch()" aria-label="Limpiar búsqueda" class="hidden text-gray-400 hover:text-gray-600 px-2">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <!-- Filtros tipo Pill -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar py-3 mt-1" id="filterContainer">
-                <button onclick="setFilter('all')" data-filter="all" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-red-800 text-white">
+                <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-red-800 text-white">
                     Todos (<span id="countAll">0</span>)
                 </button>
-                <button onclick="setFilter('upcoming')" data-filter="upcoming" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
+                <button type="button" onclick="setFilter('upcoming')" data-filter="upcoming" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
                     Por vencer (<span id="countUpcoming">0</span>)
                 </button>
-                <button onclick="setFilter('overdue')" data-filter="overdue" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
+                <button type="button" onclick="setFilter('overdue')" data-filter="overdue" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
                     Vencidos (<span id="countOverdue">0</span>)
                 </button>
-                <button onclick="setFilter('paid')" data-filter="paid" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
+                <button type="button" onclick="setFilter('paid')" data-filter="paid" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50">
                     Al corriente (<span id="countPaid">0</span>)
                 </button>
             </div>
         </section>
 
         <!-- Lista de Tarjetas de Alquileres -->
-        <main class="px-4 flex-1 space-y-3" id="rentalsList">
-            <!-- Las tarjetas se renderizan dinámicamente aquí -->
-        </main>
+        <main class="px-4 flex-1 space-y-3" id="rentalsList"></main>
 
         <!-- Estado Vacío -->
         <div id="emptyState" class="hidden flex-col items-center justify-center py-12 px-6 text-center">
@@ -186,8 +182,8 @@
             <p class="text-sm text-gray-500 mt-1">No hay alquileres que coincidan con tu búsqueda o filtro actual.</p>
         </div>
 
-        <!-- Botón Flotante (FAB) para Agregar en Móvil -->
-        <button onclick="openTenantModal()" aria-label="Agregar inquilino"
+        <!-- Botón Flotante (FAB) para Agregar Inquilino -->
+        <button type="button" onclick="openTenantModal()" aria-label="Agregar inquilino"
             class="fixed bottom-6 right-6 md:right-[calc(50%-220px)] w-14 h-14 bg-red-800 hover:bg-red-900 text-white rounded-full shadow-lg flex items-center justify-center text-2xl transition transform active:scale-90 z-30">
             <i class="fa-solid fa-plus"></i>
         </button>
@@ -195,46 +191,41 @@
     </div>
 
     <!-- MODAL: Registrar / Editar Inquilino -->
-    <div id="tenantModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <div id="tenantModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-5">
                 <h2 class="text-xl font-bold text-gray-800" id="modalTitle">Registrar Inquilino</h2>
-                <button onclick="closeTenantModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
+                <button type="button" onclick="closeTenantModal()" aria-label="Cerrar modal" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
             <form id="tenantForm" onsubmit="saveTenant(event)" class="space-y-4">
                 <input type="hidden" id="tenantId">
-
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nombre completo *</label>
+                    <label for="inputName" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nombre completo *</label>
                     <input type="text" id="inputName" required placeholder="Ej. Carlos Mendoza"
-                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
                 </div>
-
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Propiedad / Cuarto *</label>
+                    <label for="inputProperty" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Propiedad / Cuarto *</label>
                     <input type="text" id="inputProperty" required placeholder="Ej. Depto A, Cuarto 2, Local 1"
-                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
                 </div>
-
                 <div class="grid grid-cols-3 gap-3">
                     <div class="col-span-1">
-                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Código país</label>
+                        <label for="inputCountryCode" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Código país</label>
                         <input type="text" id="inputCountryCode" value="+52" required
                             class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm text-center font-medium">
                     </div>
                     <div class="col-span-2">
-                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">WhatsApp (10 dígitos) *</label>
-                        <input type="tel" id="inputPhone" required placeholder="Ej. 7571234567"
+                        <label for="inputPhone" class="block text-xs font-semibold text-gray-600 uppercase mb-1">WhatsApp (10+ dígitos) *</label>
+                        <input type="tel" id="inputPhone" required minlength="10" placeholder="Ej. 7571234567"
                             class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
                     </div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Renta Mensual (MXN) *</label>
+                        <label for="inputAmount" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Renta Mensual (MXN) *</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-2.5 text-gray-500 font-semibold text-sm">$</span>
                             <input type="number" id="inputAmount" required min="1" step="0.01" placeholder="2500"
@@ -242,126 +233,219 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha último pago *</label>
+                        <label for="inputLastPayment" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fecha último pago *</label>
                         <input type="date" id="inputLastPayment" required
                             class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
                     </div>
                 </div>
-
                 <p class="text-xs text-gray-500 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
                     <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i>
-                    La fecha del <strong>próximo pago mensual</strong> se calculará automáticamente sumando 1 mes a la fecha del último pago.
+                    El próximo pago se calcula sumando 1 mes de forma segura (ajustando al último día válido del mes si el día es 29, 30 o 31).
                 </p>
-
                 <div class="flex gap-3 pt-2">
-                    <button type="button" id="deleteBtn" onclick="confirmDelete()" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-semibold text-sm hover:bg-rose-100 transition">
+                    <button type="button" id="deleteBtn" onclick="confirmDelete()" aria-label="Eliminar inquilino" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-semibold text-sm hover:bg-rose-100 transition">
                         <i class="fa-solid fa-trash"></i>
                     </button>
-                    <button type="button" onclick="closeTenantModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md transition">
-                        Guardar
-                    </button>
+                    <button type="button" onclick="closeTenantModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md transition">Guardar</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: Enviar WhatsApp (Selector de tipo de mensaje) -->
-    <div id="whatsappModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+    <!-- MODAL: WhatsApp (Solo 2 pestañas: Recordatorio y Prórroga; sin comprobante) -->
+    <div id="whatsappModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                     <i class="fa-brands fa-whatsapp text-green-500 text-2xl"></i> Enviar por WhatsApp
                 </h2>
-                <button onclick="closeWhatsappModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
+                <button type="button" onclick="closeWhatsappModal()" aria-label="Cerrar modal" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
             <p class="text-sm text-gray-600 mb-3">
                 Destinatario: <strong id="waRecipientName" class="text-gray-900"></strong>
                 <span class="text-xs text-gray-400 block" id="waRecipientPhone"></span>
             </p>
-
-            <!-- Selector de Plantilla -->
             <div class="grid grid-cols-2 gap-2 mb-3">
-                <button type="button" id="waTypeReminder" onclick="setWaMessageType('reminder')" 
-                    class="py-2 px-3 rounded-xl text-xs font-semibold border-2 transition text-center">
+                <button type="button" id="waTypeReminder" onclick="setWaMessageType('reminder')" class="py-2 px-3 rounded-xl text-xs font-semibold border-2 transition text-center">
                     <i class="fa-regular fa-bell block text-base mb-1"></i> Recordatorio de pago
                 </button>
-                <button type="button" id="waTypeReceipt" onclick="setWaMessageType('receipt')" 
-                    class="py-2 px-3 rounded-xl text-xs font-semibold border-2 transition text-center">
-                    <i class="fa-solid fa-receipt block text-base mb-1"></i> Comprobante de pago
+                <button type="button" id="waTypeExtension" onclick="setWaMessageType('extension')" class="py-2 px-3 rounded-xl text-xs font-semibold border-2 transition text-center">
+                    <i class="fa-regular fa-calendar-plus block text-base mb-1"></i> Prórroga / Aplazamiento
                 </button>
             </div>
-
-            <!-- Vista previa editable del mensaje -->
-            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Vista previa del mensaje:</label>
-            <textarea id="waMessageText" rows="5" 
-                class="w-full p-3 rounded-xl border border-gray-300 bg-gray-50 text-sm text-gray-800 focus:ring-2 focus:ring-green-500 focus:bg-white outline-none mb-4"></textarea>
-
-            <button onclick="launchWhatsApp()" class="w-full py-3.5 rounded-xl bg-green-500 hover:bg-green-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 active:scale-98">
+            <label for="waMessageText" class="block text-xs font-semibold text-gray-500 uppercase mb-1">Vista previa del mensaje:</label>
+            <textarea id="waMessageText" rows="5" class="w-full p-3 rounded-xl border border-gray-300 bg-gray-50 text-sm text-gray-800 focus:ring-2 focus:ring-green-500 focus:bg-white outline-none mb-4"></textarea>
+            <button type="button" onclick="launchWhatsApp()" class="w-full py-3.5 rounded-xl bg-green-500 hover:bg-green-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 active:scale-95">
                 <i class="fa-brands fa-whatsapp text-lg"></i> Abrir WhatsApp y Enviar
             </button>
         </div>
     </div>
 
-    <!-- MODAL: Exportar / Crear APK para Android -->
-    <div id="apkModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-4">
+    <!-- MODAL: Pago registrado / Enviar Comprobante por WhatsApp -->
+    <div id="receiptModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-center mb-3">
                 <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-                    <i class="fa-brands fa-android text-emerald-600 text-2xl"></i> Exportar / Crear APK
+                    <i class="fa-solid fa-circle-check text-emerald-500 text-2xl"></i> Pago registrado
                 </h2>
-                <button onclick="closeApkModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
+                <button type="button" onclick="closeReceiptModal()" aria-label="Cerrar modal" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <p class="text-xs text-gray-600 mb-4 leading-relaxed">
-                <strong>Renta Facil</strong> ya está lista como <strong>PWA (Progressive Web App)</strong>. Sigue estos pasos para generar tu archivo <strong>.APK</strong> de Android gratis usando <strong>PWABuilder</strong> y compartirlo con otros usuarios:
-            </p>
-
-            <ol class="space-y-2.5 text-xs text-gray-700 mb-5 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-100">
-                <li class="flex gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-                    <span>Descarga los archivos <strong>manifest.json</strong> y <strong>sw.js</strong> usando los botones de abajo y colócalos en la misma carpeta junto a este archivo (renombrado como <code>index.html</code>).</span>
-                </li>
-                <li class="flex gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
-                    <span>Sube esa carpeta a un alojamiento gratuito como <strong>Netlify Drop</strong> (app.netlify.com/drop) o <strong>GitHub Pages</strong> para obtener un enlace HTTPS.</span>
-                </li>
-                <li class="flex gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
-                    <span>Entra a <strong>PWABuilder.com</strong>, pega tu enlace HTTPS, haz clic en <em>"Package for stores" → "Android"</em> y descarga tu archivo <strong>.APK</strong> listo para instalar y compartir.</span>
-                </li>
-            </ol>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
-                <button onclick="downloadManifest()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-download"></i> Descargar manifest.json
-                </button>
-                <button onclick="downloadServiceWorker()" class="py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-download"></i> Descargar sw.js
-                </button>
-                <button onclick="downloadPngIcon(192)" class="py-3 px-4 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-image"></i> Descargar icon-192.png
-                </button>
-                <button onclick="downloadPngIcon(512)" class="py-3 px-4 rounded-xl bg-rose-900 hover:bg-rose-950 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
-                    <i class="fa-solid fa-image"></i> Descargar icon-512.png
-                </button>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4 text-xs space-y-1">
+                <div class="flex justify-between items-center">
+                    <span class="text-emerald-800 font-medium">Monto pagado:</span>
+                    <span class="text-base font-extrabold text-emerald-900" id="receiptAmountDisplay">$0</span>
+                </div>
+                <div class="flex justify-between text-emerald-800">
+                    <span>Fecha de pago:</span>
+                    <span class="font-semibold" id="receiptDateDisplay">—</span>
+                </div>
+                <div class="flex justify-between text-emerald-800">
+                    <span>Próximo pago:</span>
+                    <span class="font-bold" id="receiptNextDateDisplay">—</span>
+                </div>
             </div>
 
-            <button onclick="closeApkModal()" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition">
-                Cerrar
-            </button>
+            <label for="receiptMessageText" class="block text-xs font-semibold text-gray-500 uppercase mb-1">Comprobante para WhatsApp (editable):</label>
+            <textarea id="receiptMessageText" rows="4" class="w-full p-3 rounded-xl border border-gray-300 bg-gray-50 text-sm text-gray-800 focus:ring-2 focus:ring-green-500 focus:bg-white outline-none mb-4"></textarea>
+
+            <div class="flex flex-col gap-2">
+                <button type="button" onclick="sendReceiptWhatsApp()" class="w-full py-3.5 rounded-xl bg-green-500 hover:bg-green-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Enviar comprobante por WhatsApp
+                </button>
+                <button type="button" onclick="closeReceiptModal()" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition">
+                    Cerrar
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- MODAL: Confirmación personalizada (Sin alert/confirm nativos) -->
-    <div id="confirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 animate-fade-in">
+    <!-- MODAL: Prórroga / Aplazar pago -->
+    <div id="extensionModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-plus text-indigo-600 text-xl"></i> Prórroga / Aplazar pago
+                </h2>
+                <button type="button" onclick="closeExtensionModal()" aria-label="Cerrar modal" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-sm text-gray-600 mb-3">
+                Inquilino: <strong id="extTenantName" class="text-gray-900"></strong>
+                <span class="text-xs text-gray-400 block" id="extOriginalDue"></span>
+            </p>
+
+            <form id="extensionForm" onsubmit="saveExtension(event)" class="space-y-4">
+                <input type="hidden" id="extTenantId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="extDateInput" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nueva fecha de pago *</label>
+                        <input type="date" id="extDateInput" required oninput="onExtensionDateChange()"
+                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium">
+                    </div>
+                    <div>
+                        <label for="extRentsCount" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Rentas acumuladas *</label>
+                        <input type="number" id="extRentsCount" required min="1" max="12" value="1" oninput="updateExtensionPreview()"
+                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-center">
+                    </div>
+                </div>
+
+                <!-- Vista previa en vivo del desglose y total acumulado -->
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Renta mensual + Internet:</span>
+                        <span class="font-semibold text-gray-800" id="extUnitBreakdown">$0 + $100 = $100</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Periodos acumulados:</span>
+                        <span class="font-bold text-indigo-700" id="extPeriodsLabel">1 renta</span>
+                    </div>
+                    <div class="border-t border-indigo-200 pt-2 flex justify-between items-center">
+                        <span class="font-bold text-gray-800 uppercase text-[11px]">Total a pagar:</span>
+                        <span class="text-lg font-extrabold text-indigo-900" id="extTotalPreview">$0</span>
+                    </div>
+                    <p id="extSuggestionHint" class="text-[11px] text-indigo-700 hidden">
+                        <i class="fa-solid fa-circle-info mr-1"></i>
+                        <span id="extSuggestionText"></span>
+                    </p>
+                </div>
+
+                <div>
+                    <label for="extNoteInput" class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nota o motivo (opcional)</label>
+                    <input type="text" id="extNoteInput" maxlength="120" placeholder="Ej. Paga el viernes por quincena"
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" id="btnRemoveExtension" onclick="removeExtension()" class="hidden px-3.5 py-3 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-semibold text-xs hover:bg-rose-100 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-xmark"></i> Quitar prórroga
+                    </button>
+                    <button type="button" onclick="closeExtensionModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-md transition">Guardar prórroga</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: APK y Respaldo de Datos (PWABuilder.com) -->
+    <div id="apkModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-brands fa-android text-emerald-600 text-2xl"></i> APK y Respaldo de Datos
+                </h2>
+                <button type="button" onclick="closeApkModal()" aria-label="Cerrar modal" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+                Respalda tus inquilinos e historial en JSON o descarga los 4 archivos necesarios para empaquetar <strong>Renta Fácil</strong> como <strong>.APK</strong> en <strong>PWABuilder.com</strong>.
+            </p>
+
+            <!-- Respaldo JSON -->
+            <p class="text-[11px] font-bold uppercase text-gray-500 mb-1.5">Respaldo de datos (localStorage)</p>
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <button type="button" onclick="exportBackupJson()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-file-export"></i> Exportar JSON
+                </button>
+                <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+                    <i class="fa-solid fa-file-import"></i> Importar JSON
+                    <input type="file" accept="application/json,.json" onchange="importBackupJson(event)" class="hidden">
+                </label>
+            </div>
+
+            <!-- Archivos PWA para PWABuilder -->
+            <p class="text-[11px] font-bold uppercase text-gray-500 mb-1.5">Archivos PWA para PWABuilder.com</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                <button type="button" onclick="downloadManifest()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-download"></i> manifest.json
+                </button>
+                <button type="button" onclick="downloadServiceWorker()" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-download"></i> sw.js
+                </button>
+                <button type="button" onclick="downloadPngIcon(192)" class="py-2.5 px-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-image"></i> icon-192.png
+                </button>
+                <button type="button" onclick="downloadPngIcon(512)" class="py-2.5 px-3 rounded-xl bg-rose-900 hover:bg-rose-950 text-white font-bold text-xs transition flex items-center justify-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-image"></i> icon-512.png
+                </button>
+            </div>
+
+            <button type="button" onclick="closeApkModal()" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirmación personalizada para eliminar inquilino -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 animate-fade-in">
         <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl text-center">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3">
                 <i class="fa-solid fa-trash-can"></i>
@@ -369,101 +453,101 @@
             <h3 class="font-bold text-gray-800 text-base">¿Eliminar registro?</h3>
             <p class="text-xs text-gray-500 mt-1 mb-5">Esta acción eliminará los datos de este inquilino de forma permanente.</p>
             <div class="flex gap-2">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200">Cancelar</button>
-                <button onclick="executeDelete()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700">Eliminar</button>
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-sm hover:bg-gray-200 transition">Cancelar</button>
+                <button type="button" onclick="executeDelete()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700 transition">Eliminar</button>
             </div>
         </div>
     </div>
 
     <!-- Toast de Notificación -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 hidden items-center gap-2 transition-opacity duration-300 max-w-[90vw]">
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 hidden items-center gap-2 max-w-[90vw]">
         <i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
         <span id="toastMessage" class="truncate">Acción completada</span>
     </div>
 
     <script>
-        // Clave para almacenamiento local
-        const STORAGE_KEY = 'control_alquileres_data_v1';
-        const INTERNET_FEE = 100; // Cargo mensual fijo de internet por inquilino ($100 MXN)
+        // Claves de almacenamiento local
+        const STORAGE_KEY = 'control_alquileres_data_v2';
+        const ALERTS_KEY = 'control_alquileres_alerts_v1';
+        const INTERNET_FEE = 100; // Cargo mensual fijo de internet ($100 MXN por inquilino)
 
-        // Estado de la aplicación
+        // Estado global
         let rentals = [];
+        let alertedKeys = {};
         let currentFilter = 'all';
         let selectedTenantForWA = null;
+        let selectedTenantForReceipt = null;
+        let selectedTenantForExt = null;
         let currentWaType = 'reminder';
 
-        // Ícono SVG minimalista (casa con signo de pesos $) en base64 para el manifest.json de la PWA / APK
+        // Ícono SVG para manifest e íconos PNG
         const PWA_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#991b1b"/><path d="M256 96L88 232h48v168h240V232h48L256 96z" fill="#ffffff"/><text x="256" y="346" text-anchor="middle" font-family="Arial, sans-serif" font-size="168" font-weight="900" fill="#991b1b">$</text></svg>`;
-        const PWA_ICON_BASE64 = 'data:image/svg+xml;base64,' + btoa(PWA_ICON_SVG);
 
-        // Objeto Manifest para PWA / PWABuilder
+        // Conversión segura de UTF-8 a base64
+        function svgToBase64DataUrl(svg) {
+            const bytes = new TextEncoder().encode(svg);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return 'data:image/svg+xml;base64,' + btoa(binary);
+        }
+
+        const PWA_ICON_BASE64 = svgToBase64DataUrl(PWA_ICON_SVG);
+
+        // Objeto manifest.json exportable para PWABuilder.com
         const MANIFEST_OBJECT = {
-            id: "renta-facil",
-            name: "Renta Facil",
-            short_name: "Renta Facil",
-            description: "Renta Facil: control mensual de alquileres con alertas 3 días antes y envío por WhatsApp.",
-            start_url: "./index.html",
-            display: "standalone",
-            orientation: "portrait",
-            background_color: "#f3f4f6",
-            theme_color: "#991b1b",
+            id: 'renta-facil',
+            name: 'Renta Fácil',
+            short_name: 'Renta Fácil',
+            description: 'Renta Fácil: control mensual de alquileres con alertas 3 días antes y envío por WhatsApp.',
+            start_url: './index.html',
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#f3f4f6',
+            theme_color: '#991b1b',
             icons: [
-                {
-                    src: "./icon-192.png",
-                    sizes: "192x192",
-                    type: "image/png",
-                    purpose: "any maskable"
-                },
-                {
-                    src: "./icon-512.png",
-                    sizes: "512x512",
-                    type: "image/png",
-                    purpose: "any maskable"
-                }
+                { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
             ]
         };
 
-        // Contenido del Service Worker (sw.js) para caché offline y soporte de notificaciones
-        const SERVICE_WORKER_CODE = `// Service Worker básico para Renta Facil
-const CACHE_NAME = 'renta-facil-v1';
-const URLS_TO_CACHE = ['./', './index.html', './manifest.json'];
+        // Código del Service Worker exportable (sw.js)
+        const SERVICE_WORKER_CODE = `const CACHE_NAME = 'renta-facil-v2';
+const URLS_TO_CACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(URLS_TO_CACHE))
-    );
-    self.skipWaiting();
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(URLS_TO_CACHE)));
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-        )
-    );
-    self.clients.claim();
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+  );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate') {
     event.respondWith(
-        caches.match(event.request).then(response => response || fetch(event.request))
+      fetch(event.request)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put('./index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
 });
 `;
 
-        // Inyectar manifest.json dinámico solo si se abre localmente (file://)
-        function injectDynamicManifest() {
-            if (location.protocol === 'file:') {
-                const manifestBlob = new Blob([JSON.stringify(MANIFEST_OBJECT)], { type: 'application/json' });
-                const manifestURL = URL.createObjectURL(manifestBlob);
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = manifestURL;
-                document.head.appendChild(link);
-            }
-        }
-
-        // Registrar Service Worker si el navegador lo soporta y no es file://
+        // Registrar Service Worker cuando se sirve por HTTP/HTTPS
         function registerServiceWorker() {
             if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
                 navigator.serviceWorker.register('./sw.js').catch(err => {
@@ -472,33 +556,38 @@ self.addEventListener('fetch', event => {
             }
         }
 
-        // Utilidades de fecha y moneda
+        // Utilidades de fechas
         function getTodayISO() {
             const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function addDaysISO(baseDate, days) {
-            const d = new Date(baseDate);
+            const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
             d.setDate(d.getDate() + days);
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
+        // Resta exactamente 1 mes ajustando al último día válido del mes anterior
+        function subtractOneMonthClamp(baseDate, offsetDays = 0) {
+            const ref = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offsetDays);
+            const targetYear = ref.getMonth() === 0 ? ref.getFullYear() - 1 : ref.getFullYear();
+            const targetMonth = ref.getMonth() === 0 ? 11 : ref.getMonth() - 1;
+            const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+            const day = Math.min(ref.getDate(), lastDay);
+            return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        // Suma 1 mes de forma segura (evita desborde en días 29, 30 y 31)
         function getNextPaymentDate(lastPaymentISO) {
             if (!lastPaymentISO) return getTodayISO();
             const [y, m, d] = lastPaymentISO.split('-').map(Number);
-            const date = new Date(y, m - 1, d);
-            date.setMonth(date.getMonth() + 1);
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            const targetMonthIndex = m; // m es 1..12, el índice 0-based del siguiente mes es m
+            const targetYear = y + Math.floor(targetMonthIndex / 12);
+            const normalizedMonth = targetMonthIndex % 12;
+            const lastDayOfTargetMonth = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+            const clampedDay = Math.min(d, lastDayOfTargetMonth);
+            return `${targetYear}-${String(normalizedMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
         }
 
         function getDaysDifference(targetISO) {
@@ -513,8 +602,11 @@ self.addEventListener('fetch', event => {
         function formatDateReadable(iso) {
             if (!iso) return '—';
             const [y, m, d] = iso.split('-').map(Number);
-            const date = new Date(y, m - 1, d);
-            return date.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+            return new Date(y, m - 1, d).toLocaleDateString('es-MX', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
         }
 
         function formatMoney(amount) {
@@ -525,22 +617,42 @@ self.addEventListener('fetch', event => {
             }).format(Number(amount) || 0);
         }
 
-        // Almacenamiento local y datos de ejemplo
+        // Cargar datos o inicializar exactamente los 7 inquilinos de ejemplo solicitados
         function loadData() {
+            try {
+                const alertsRaw = localStorage.getItem(ALERTS_KEY);
+                alertedKeys = alertsRaw ? JSON.parse(alertsRaw) : {};
+            } catch (_) {
+                alertedKeys = {};
+            }
+
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed)) {
-                        rentals = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        rentals = parsed.map(r => ({
+                            ...r,
+                            extensionDate: r.extensionDate || '',
+                            extensionNote: r.extensionNote || '',
+                            accumulatedRents: Math.max(1, parseInt(r.accumulatedRents, 10) || 1),
+                            payments: Array.isArray(r.payments)
+                                ? r.payments
+                                : (r.lastPaymentDate ? [{ date: r.lastPaymentDate, amount: (Number(r.amount) || 0) + INTERNET_FEE }] : [])
+                        }));
                         return;
                     }
                 }
             } catch (e) {
-                console.warn('No se pudo leer localStorage:', e);
+                console.warn('Error leyendo localStorage:', e);
             }
-            // Datos de ejemplo para probar alertas (vencido, en 2 días, en 3 días y al corriente)
+
             const today = new Date();
+            const paidDate1 = addDaysISO(today, -6);
+            const paidDate2 = addDaysISO(today, -3);
+            const paidDate3 = addDaysISO(today, -1);
+
+            // 7 inquilinos de ejemplo: 2 vencidos, 2 por vencer y 3 al corriente con pagos en el mes actual
             rentals = [
                 {
                     id: 'renta-1',
@@ -549,34 +661,89 @@ self.addEventListener('fetch', event => {
                     countryCode: '+52',
                     phone: '7571234567',
                     amount: 3200,
-                    lastPaymentDate: addDaysISO(today, -33)
+                    lastPaymentDate: subtractOneMonthClamp(today, -4), // Vencido hace 4 días
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: []
                 },
                 {
                     id: 'renta-2',
+                    name: 'Roberto Salazar',
+                    property: 'Cuarto 4',
+                    countryCode: '+52',
+                    phone: '7575678901',
+                    amount: 2100,
+                    lastPaymentDate: subtractOneMonthClamp(today, -2), // Vencido hace 2 días
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: []
+                },
+                {
+                    id: 'renta-3',
                     name: 'Ana García',
                     property: 'Cuarto 2',
                     countryCode: '+52',
                     phone: '7572345678',
                     amount: 1800,
-                    lastPaymentDate: addDaysISO(today, -28)
+                    lastPaymentDate: subtractOneMonthClamp(today, 0), // Vence hoy
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: []
                 },
                 {
-                    id: 'renta-3',
+                    id: 'renta-4',
                     name: 'Luis Hernández',
                     property: 'Local 1',
                     countryCode: '+52',
                     phone: '7573456789',
                     amount: 4500,
-                    lastPaymentDate: addDaysISO(today, -27)
+                    lastPaymentDate: subtractOneMonthClamp(today, 2), // Vence en 2 días
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: []
                 },
                 {
-                    id: 'renta-4',
+                    id: 'renta-5',
                     name: 'María López',
                     property: 'Depto B',
                     countryCode: '+52',
                     phone: '7574567890',
                     amount: 2900,
-                    lastPaymentDate: addDaysISO(today, -5)
+                    lastPaymentDate: paidDate1, // Al corriente
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: [{ date: paidDate1, amount: 2900 + INTERNET_FEE }]
+                },
+                {
+                    id: 'renta-6',
+                    name: 'Sofía Ramírez',
+                    property: 'Depto C',
+                    countryCode: '+52',
+                    phone: '7576789012',
+                    amount: 3500,
+                    lastPaymentDate: paidDate2, // Al corriente
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: [{ date: paidDate2, amount: 3500 + INTERNET_FEE }]
+                },
+                {
+                    id: 'renta-7',
+                    name: 'Jorge Castillo',
+                    property: 'Local 2',
+                    countryCode: '+52',
+                    phone: '7577890123',
+                    amount: 4200,
+                    lastPaymentDate: paidDate3, // Al corriente
+                    extensionDate: '',
+                    extensionNote: '',
+                    accumulatedRents: 1,
+                    payments: [{ date: paidDate3, amount: 4200 + INTERNET_FEE }]
                 }
             ];
             saveData();
@@ -585,22 +752,19 @@ self.addEventListener('fetch', event => {
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(rentals));
+                localStorage.setItem(ALERTS_KEY, JSON.stringify(alertedKeys));
             } catch (e) {
-                console.error('Error al guardar en localStorage:', e);
+                console.error('Error guardando en localStorage:', e);
             }
         }
 
-        // Mostrar notificación tipo Toast en pantalla
+        // Toast de notificación en pantalla
         let toastTimeout = null;
         function showToast(message) {
             const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            if (!toast || !toastMessage) return;
-
-            toastMessage.textContent = message;
+            document.getElementById('toastMessage').textContent = message;
             toast.classList.remove('hidden');
             toast.classList.add('flex');
-
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.add('hidden');
@@ -608,7 +772,7 @@ self.addEventListener('fetch', event => {
             }, 2800);
         }
 
-        // Sistema de Notificaciones (3 días antes)
+        // Notificaciones del navegador (3 días antes con deduplicación diaria)
         function updateNotificationUI() {
             const title = document.getElementById('notifStatusTitle');
             const desc = document.getElementById('notifStatusDesc');
@@ -623,10 +787,9 @@ self.addEventListener('fetch', event => {
                 btnTest.classList.add('hidden');
                 return;
             }
-
             if (Notification.permission === 'granted') {
                 title.textContent = 'Alertas activadas (3 días antes)';
-                desc.textContent = 'Te avisaremos de pagos próximos o vencidos';
+                desc.textContent = 'Sin duplicados diarios';
                 btnEnable.classList.add('hidden');
                 btnTest.classList.remove('hidden');
                 iconBg.className = 'w-8 h-8 rounded-xl bg-emerald-400/30 text-emerald-100 flex items-center justify-center shrink-0';
@@ -634,11 +797,6 @@ self.addEventListener('fetch', event => {
                 title.textContent = 'Alertas bloqueadas';
                 desc.textContent = 'Habilítalas en ajustes del navegador';
                 btnEnable.classList.add('hidden');
-                btnTest.classList.add('hidden');
-            } else {
-                title.textContent = 'Alertas (3 días antes)';
-                desc.textContent = 'Toca para activar notificaciones';
-                btnEnable.classList.remove('hidden');
                 btnTest.classList.add('hidden');
             }
         }
@@ -651,7 +809,7 @@ self.addEventListener('fetch', event => {
             Notification.requestPermission().then(permission => {
                 updateNotificationUI();
                 if (permission === 'granted') {
-                    showToast('¡Alertas activadas correctamente!');
+                    showToast('¡Alertas activadas!');
                     checkAndSendUpcomingAlerts();
                 } else {
                     showToast('Permiso de notificaciones denegado');
@@ -662,26 +820,31 @@ self.addEventListener('fetch', event => {
         function showLocalNotification(title, body) {
             if ('Notification' in window && Notification.permission === 'granted') {
                 try {
-                    new Notification(title, {
-                        body,
-                        icon: PWA_ICON_BASE64
-                    });
+                    new Notification(title, { body, icon: PWA_ICON_BASE64 });
                 } catch (e) {
-                    console.warn('No se pudo mostrar la notificación nativa:', e);
+                    console.warn('No se pudo mostrar la notificación:', e);
                 }
             }
         }
 
         function checkAndSendUpcomingAlerts() {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
-            const urgent = rentals
+            const todayISO = getTodayISO();
+            const pending = rentals
                 .map(r => ({ ...r, status: getRentalStatus(r) }))
-                .filter(r => r.status.key === 'overdue' || r.status.key === 'upcoming');
+                .filter(r => r.status.key === 'overdue' || r.status.key === 'upcoming')
+                .filter(r => {
+                    const key = `${r.id}:${r.status.nextPayment}:${todayISO}`;
+                    if (alertedKeys[key]) return false;
+                    alertedKeys[key] = true;
+                    return true;
+                });
 
-            if (urgent.length > 0) {
+            if (pending.length > 0) {
+                saveData();
                 showLocalNotification(
-                    `Renta Facil: ${urgent.length} pago(s) requieren atención`,
-                    urgent.map(u => `${u.name} (${u.status.label})`).join(' · ')
+                    `Renta Fácil: ${pending.length} pago(s) por atender`,
+                    pending.map(u => `${u.name} (${u.status.label})`).join(' · ')
                 );
             }
         }
@@ -690,25 +853,52 @@ self.addEventListener('fetch', event => {
             const firstUrgent = rentals
                 .map(r => ({ ...r, status: getRentalStatus(r) }))
                 .find(r => r.status.key === 'overdue' || r.status.key === 'upcoming');
-
             if (firstUrgent) {
+                const totalDue = ((Number(firstUrgent.amount) || 0) + INTERNET_FEE) * (firstUrgent.status.periodsDue || 1);
                 showLocalNotification(
-                    'Prueba de Alerta - Renta Facil',
-                    `${firstUrgent.name}: ${formatMoney(firstUrgent.amount)} MXN (${firstUrgent.status.label})`
+                    'Prueba - Renta Fácil',
+                    `${firstUrgent.name}: ${formatMoney(totalDue)} MXN (${firstUrgent.status.label})`
                 );
             } else {
                 showLocalNotification(
-                    'Prueba de Alerta - Renta Facil',
+                    'Prueba - Renta Fácil',
                     '¡Las notificaciones funcionan correctamente! Te avisaremos 3 días antes de cada vencimiento.'
                 );
             }
             showToast('Notificación de prueba enviada');
         }
 
-        // Calcular estado de una renta según su próximo pago
+        // Cálculo de cuántos periodos mensuales se han acumulado respecto a una fecha de referencia
+        function calculateSuggestedPeriods(lastPaymentISO, targetDateISO) {
+            if (!lastPaymentISO || !targetDateISO) return 1;
+            let periods = 0;
+            let cursor = lastPaymentISO;
+            const [ty, tm, td] = targetDateISO.split('-').map(Number);
+            const targetTime = new Date(ty, tm - 1, td).getTime();
+
+            for (let i = 0; i < 12; i++) {
+                const nextDue = getNextPaymentDate(cursor);
+                const [ny, nm, nd] = nextDue.split('-').map(Number);
+                const nextTime = new Date(ny, nm - 1, nd).getTime();
+                if (nextTime <= targetTime) {
+                    periods++;
+                    cursor = nextDue;
+                } else {
+                    break;
+                }
+            }
+            return Math.max(1, periods);
+        }
+
+        // Cálculo de estado por próximo pago (usa extensionDate si existe prórroga activa)
         function getRentalStatus(rental) {
-            const nextPayment = getNextPaymentDate(rental.lastPaymentDate);
-            const daysLeft = getDaysDifference(nextPayment);
+            const originalNextPayment = getNextPaymentDate(rental.lastPaymentDate);
+            const hasExtension = Boolean(rental.extensionDate);
+            const effectiveDue = hasExtension ? rental.extensionDate : originalNextPayment;
+            const daysLeft = getDaysDifference(effectiveDue);
+            const autoPeriods = calculateSuggestedPeriods(rental.lastPaymentDate, effectiveDue);
+            const savedPeriods = Math.max(1, parseInt(rental.accumulatedRents, 10) || 1);
+            const periodsDue = Math.max(autoPeriods, savedPeriods);
 
             if (daysLeft < 0) {
                 return {
@@ -716,44 +906,58 @@ self.addEventListener('fetch', event => {
                     label: `Vencido hace ${Math.abs(daysLeft)} ${Math.abs(daysLeft) === 1 ? 'día' : 'días'}`,
                     badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
                     borderClass: 'border-l-rose-500',
-                    nextPayment,
+                    nextPayment: effectiveDue,
+                    originalNextPayment,
+                    hasExtension,
+                    periodsDue,
                     daysLeft
                 };
-            } else if (daysLeft === 0) {
+            }
+            if (daysLeft === 0) {
                 return {
                     key: 'upcoming',
                     label: 'Vence hoy',
                     badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
                     borderClass: 'border-l-amber-500',
-                    nextPayment,
+                    nextPayment: effectiveDue,
+                    originalNextPayment,
+                    hasExtension,
+                    periodsDue,
                     daysLeft
                 };
-            } else if (daysLeft <= 3) {
+            }
+            if (daysLeft <= 3) {
                 return {
                     key: 'upcoming',
                     label: `Vence en ${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}`,
                     badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
                     borderClass: 'border-l-amber-500',
-                    nextPayment,
-                    daysLeft
-                };
-            } else {
-                return {
-                    key: 'paid',
-                    label: 'Al corriente',
-                    badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-                    borderClass: 'border-l-emerald-500',
-                    nextPayment,
+                    nextPayment: effectiveDue,
+                    originalNextPayment,
+                    hasExtension,
+                    periodsDue,
                     daysLeft
                 };
             }
+            return {
+                key: 'paid',
+                label: hasExtension ? 'Prórroga vigente' : 'Al corriente',
+                badgeClass: hasExtension
+                    ? 'bg-indigo-100 text-indigo-700 border-indigo-200'
+                    : 'bg-emerald-100 text-emerald-700 border-emerald-200',
+                borderClass: hasExtension ? 'border-l-indigo-500' : 'border-l-emerald-500',
+                nextPayment: effectiveDue,
+                originalNextPayment,
+                hasExtension,
+                periodsDue,
+                daysLeft
+            };
         }
 
-        // Actualizar métricas del panel superior y contadores de filtros
+        // Actualizar métricas usando el historial real de pagos (`payments`)
         function updateSummaryAndCounts() {
             const now = new Date();
-            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            
+            const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             let totalCollected = 0;
             let totalRent = 0;
             let totalInternet = 0;
@@ -766,9 +970,9 @@ self.addEventListener('fetch', event => {
                 totalRent += rentAmount;
                 totalInternet += INTERNET_FEE;
 
-                if (r.lastPaymentDate && r.lastPaymentDate.startsWith(currentMonthPrefix)) {
-                    totalCollected += rentAmount + INTERNET_FEE;
-                }
+                const monthPayments = (r.payments || []).filter(p => p.date && p.date.startsWith(prefix));
+                totalCollected += monthPayments.reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
+
                 const status = getRentalStatus(r);
                 if (status.key === 'overdue') countOverdue++;
                 else if (status.key === 'upcoming') countUpcoming++;
@@ -787,15 +991,12 @@ self.addEventListener('fetch', event => {
             document.getElementById('countPaid').textContent = countPaid;
         }
 
-        // Cambiar filtro activo
         function setFilter(filterKey) {
             currentFilter = filterKey;
             document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === filterKey) {
-                    btn.className = 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-red-800 text-white';
-                } else {
-                    btn.className = 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50';
-                }
+                btn.className = btn.dataset.filter === filterKey
+                    ? 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm bg-red-800 text-white'
+                    : 'filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white text-gray-600 border border-gray-200 hover:bg-gray-50';
             });
             renderList();
         }
@@ -805,130 +1006,184 @@ self.addEventListener('fetch', event => {
             renderList();
         }
 
-        // Renderizar tarjetas de alquileres
-        function renderList() {
-            updateSummaryAndCounts();
-
-            const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
-            document.getElementById('clearSearchBtn').classList.toggle('hidden', searchVal === '');
-
-            const container = document.getElementById('rentalsList');
-            const emptyState = document.getElementById('emptyState');
-
-            const orderMap = { overdue: 0, upcoming: 1, paid: 2 };
-            const filtered = rentals
-                .map(r => ({ ...r, status: getRentalStatus(r) }))
-                .filter(r => {
-                    const matchesFilter = currentFilter === 'all' || r.status.key === currentFilter;
-                    const matchesSearch = !searchVal || 
-                        r.name.toLowerCase().includes(searchVal) || 
-                        r.property.toLowerCase().includes(searchVal);
-                    return matchesFilter && matchesSearch;
-                })
-                .sort((a, b) => {
-                    if (orderMap[a.status.key] !== orderMap[b.status.key]) {
-                        return orderMap[a.status.key] - orderMap[b.status.key];
-                    }
-                    return a.status.daysLeft - b.status.daysLeft;
-                });
-
-            container.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                emptyState.classList.add('flex');
-                return;
-            } else {
-                emptyState.classList.add('hidden');
-                emptyState.classList.remove('flex');
-            }
-
-            filtered.forEach(item => {
-                const card = document.createElement('div');
-                card.className = `bg-white rounded-2xl p-4 shadow-sm border border-gray-100 border-l-4 ${item.status.borderClass} transition`;
-                const totalMonthly = (Number(item.amount) || 0) + INTERNET_FEE;
-
-                card.innerHTML = `
-                    <div class="flex justify-between items-start gap-2 mb-2.5">
-                        <div class="min-w-0">
-                            <h3 class="font-bold text-gray-900 text-base truncate">${escapeHTML(item.name)}</h3>
-                            <p class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                                <i class="fa-solid fa-door-open text-gray-400"></i> ${escapeHTML(item.property)}
-                                <span class="text-gray-400">·</span>
-                                <span class="text-gray-600 font-medium">Renta ${formatMoney(item.amount)} + $${INTERNET_FEE} int.</span>
-                            </p>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <span class="block text-base font-extrabold text-gray-900">${formatMoney(totalMonthly)}</span>
-                            <span class="inline-block mt-1 px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${item.status.badgeClass}">
-                                ${item.status.label}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 bg-gray-50 rounded-xl p-2.5 mb-3 text-xs border border-gray-100">
-                        <div>
-                            <span class="text-gray-400 block text-[10px] uppercase font-semibold">Último pago</span>
-                            <span class="font-semibold text-gray-700">${formatDateReadable(item.lastPaymentDate)}</span>
-                        </div>
-                        <div>
-                            <span class="text-gray-400 block text-[10px] uppercase font-semibold">Próximo pago</span>
-                            <span class="font-bold ${item.status.key === 'overdue' ? 'text-rose-600' : item.status.key === 'upcoming' ? 'text-amber-600' : 'text-emerald-700'}">
-                                ${formatDateReadable(item.status.nextPayment)}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button onclick="openWhatsappModal('${item.id}')" 
-                            class="flex-1 py-2 px-3 rounded-xl bg-green-500 hover:bg-green-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
-                            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
-                        </button>
-                        <button onclick="markAsPaidToday('${item.id}')" 
-                            class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
-                            <i class="fa-solid fa-check"></i> Registrar pago
-                        </button>
-                        <button onclick="openTenantModal('${item.id}')" aria-label="Editar"
-                            class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition active:scale-95">
-                            <i class="fa-solid fa-pen text-xs"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        // Seguridad básica contra inyección HTML
         function escapeHTML(str) {
             return String(str).replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
         }
 
-        // Acción rápida: Registrar pago hoy
-        function markAsPaidToday(id) {
-            const index = rentals.findIndex(r => r.id === id);
-            if (index === -1) return;
+        // Renderizar tarjetas ordenadas por urgencia
+        function renderList() {
+            updateSummaryAndCounts();
+            const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', searchVal === '');
 
-            rentals[index].lastPaymentDate = getTodayISO();
+            const container = document.getElementById('rentalsList');
+            const emptyState = document.getElementById('emptyState');
+            const orderMap = { overdue: 0, upcoming: 1, paid: 2 };
+
+            const filtered = rentals
+                .map(r => ({ ...r, status: getRentalStatus(r) }))
+                .filter(r =>
+                    (currentFilter === 'all' || r.status.key === currentFilter) &&
+                    (!searchVal || r.name.toLowerCase().includes(searchVal) || r.property.toLowerCase().includes(searchVal))
+                )
+                .sort((a, b) => orderMap[a.status.key] - orderMap[b.status.key] || a.status.daysLeft - b.status.daysLeft);
+
+            container.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            filtered.forEach(item => {
+                const unitMonthly = (Number(item.amount) || 0) + INTERNET_FEE;
+                const periodsDue = item.status.periodsDue || 1;
+                const totalAccumulated = unitMonthly * periodsDue;
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-4 shadow-sm border border-gray-100 border-l-4 ${item.status.borderClass} transition`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-2 mb-2.5">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h3 class="font-bold text-gray-900 text-base truncate">${escapeHTML(item.name)}</h3>
+                                ${item.status.hasExtension ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200"><i class="fa-regular fa-calendar-plus mr-0.5"></i> Prórroga</span>' : ''}
+                            </div>
+                            <p class="text-xs text-gray-500 flex items-center gap-1 mt-0.5 flex-wrap">
+                                <i class="fa-solid fa-door-open text-gray-400"></i> ${escapeHTML(item.property)}
+                                <span class="text-gray-400">·</span>
+                                <span class="text-gray-600 font-medium">Renta ${formatMoney(item.amount)} + $${INTERNET_FEE} int.</span>
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="block text-base font-extrabold text-gray-900">${formatMoney(totalAccumulated)}</span>
+                            <span class="inline-block mt-1 px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${item.status.badgeClass}">${item.status.label}</span>
+                        </div>
+                    </div>
+                    ${periodsDue >= 2 ? `
+                    <div class="mb-2.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold flex items-center justify-between">
+                        <span><i class="fa-solid fa-layer-group mr-1 text-amber-600"></i> Total acumulado (${periodsDue} rentas)</span>
+                        <span class="font-extrabold">${formatMoney(totalAccumulated)}</span>
+                    </div>` : ''}
+                    ${item.extensionNote ? `
+                    <div class="mb-2.5 px-3 py-1.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-indigo-800 text-[11px]">
+                        <i class="fa-regular fa-note-sticky mr-1"></i> ${escapeHTML(item.extensionNote)}
+                    </div>` : ''}
+                    <div class="grid grid-cols-2 gap-2 bg-gray-50 rounded-xl p-2.5 mb-3 text-xs border border-gray-100">
+                        <div>
+                            <span class="text-gray-400 block text-[10px] uppercase font-semibold">Último pago</span>
+                            <span class="font-semibold text-gray-700">${formatDateReadable(item.lastPaymentDate)}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px] uppercase font-semibold">${item.status.hasExtension ? 'Nueva fecha (Prórroga)' : 'Próximo pago'}</span>
+                            <span class="font-bold ${item.status.key === 'overdue' ? 'text-rose-600' : item.status.key === 'upcoming' ? 'text-amber-600' : item.status.hasExtension ? 'text-indigo-700' : 'text-emerald-700'}">${formatDateReadable(item.status.nextPayment)}</span>
+                            ${item.status.hasExtension ? `<span class="block text-[10px] text-gray-400 line-through">${formatDateReadable(item.status.originalNextPayment)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openWhatsappModal('${item.id}')" class="flex-1 py-2 px-2 rounded-xl bg-green-500 hover:bg-green-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                        </button>
+                        <button type="button" onclick="openExtensionModal('${item.id}')" class="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95">
+                            <i class="fa-regular fa-calendar-plus"></i> Prórroga
+                        </button>
+                        <button type="button" onclick="markAsPaidToday('${item.id}')" class="flex-1 py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95">
+                            <i class="fa-solid fa-check"></i> Pagar
+                        </button>
+                        <button type="button" onclick="openTenantModal('${item.id}')" aria-label="Editar" class="w-9 h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition active:scale-95">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+
+        // Registrar pago del día en el historial real (cobra el total acumulado si aplica y limpia la prórroga)
+        function markAsPaidToday(id) {
+            const r = rentals.find(item => item.id === id);
+            if (!r) return;
+            const status = getRentalStatus(r);
+            const periods = status.periodsDue || 1;
+            const today = getTodayISO();
+            const unitMonthly = (Number(r.amount) || 0) + INTERNET_FEE;
+            const total = unitMonthly * periods;
+
+            r.lastPaymentDate = today;
+            r.extensionDate = '';
+            r.extensionNote = '';
+            r.accumulatedRents = 1;
+            r.payments = Array.isArray(r.payments) ? r.payments : [];
+            r.payments.push({ date: today, amount: total, periods });
             saveData();
             renderList();
-            showToast(`Pago registrado para ${rentals[index].name}`);
+            showToast(periods >= 2
+                ? `Pago acumulado (${periods} rentas: ${formatMoney(total)}) registrado`
+                : `Pago de ${formatMoney(total)} registrado`);
+
+            // Abrir inmediatamente el modal de comprobante de pago
+            openReceiptModal(r, total, periods, today);
+        }
+
+        // Modal de comprobante de pago (abierto al presionar "Pagar")
+        function openReceiptModal(tenant, totalAmount, periods, paymentDateISO) {
+            selectedTenantForReceipt = tenant;
+            const amountStr = formatMoney(totalAmount);
+            const lastDate = formatDateReadable(paymentDateISO);
+            const nextDate = formatDateReadable(getNextPaymentDate(paymentDateISO));
+
+            document.getElementById('receiptAmountDisplay').textContent = `${amountStr} MXN`;
+            document.getElementById('receiptDateDisplay').textContent = lastDate;
+            document.getElementById('receiptNextDateDisplay').textContent = nextDate;
+
+            // Omite nombre del inquilino, departamento/propiedad y leyenda "(internet incluido)" o desglose de internet
+            const message = periods >= 2
+                ? `Hola, confirmamos que tu pago correspondiente a *${periods} rentas acumuladas* por un total de *${amountStr} MXN* con fecha del *${lastDate}* ha sido registrado. Tu próximo pago queda programado para el *${nextDate}*. ¡Muchas gracias!`
+                : `Hola, confirmamos que tu pago por *${amountStr} MXN* con fecha del *${lastDate}* ha sido registrado. Tu próximo pago queda programado para el *${nextDate}*. ¡Muchas gracias!`;
+
+            document.getElementById('receiptMessageText').value = message;
+
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedTenantForReceipt = null;
+        }
+
+        function sendReceiptWhatsApp() {
+            if (!selectedTenantForReceipt) return;
+            const code = (selectedTenantForReceipt.countryCode || '+52').replace(/\D/g, '');
+            const phone = (selectedTenantForReceipt.phone || '').replace(/\D/g, '');
+            if (phone.length < 10) {
+                showToast('Número de WhatsApp inválido');
+                return;
+            }
+            const msg = encodeURIComponent(document.getElementById('receiptMessageText').value.trim());
+            const url = `https://wa.me/${code}${phone}?text=${msg}`;
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) {
+                location.href = url;
+            }
+            closeReceiptModal();
         }
 
         // Modal Agregar / Editar Inquilino
         function openTenantModal(id = null) {
             const modal = document.getElementById('tenantModal');
-            const title = document.getElementById('modalTitle');
             const deleteBtn = document.getElementById('deleteBtn');
-            const form = document.getElementById('tenantForm');
-
-            form.reset();
+            document.getElementById('tenantForm').reset();
 
             if (id) {
                 const r = rentals.find(item => item.id === id);
                 if (!r) return;
-                title.textContent = 'Editar Inquilino';
+                document.getElementById('modalTitle').textContent = 'Editar Inquilino';
                 document.getElementById('tenantId').value = r.id;
                 document.getElementById('inputName').value = r.name;
                 document.getElementById('inputProperty').value = r.property;
@@ -938,13 +1193,12 @@ self.addEventListener('fetch', event => {
                 document.getElementById('inputLastPayment').value = r.lastPaymentDate;
                 deleteBtn.classList.remove('hidden');
             } else {
-                title.textContent = 'Registrar Inquilino';
+                document.getElementById('modalTitle').textContent = 'Registrar Inquilino';
                 document.getElementById('tenantId').value = '';
                 document.getElementById('inputCountryCode').value = '+52';
                 document.getElementById('inputLastPayment').value = getTodayISO();
                 deleteBtn.classList.add('hidden');
             }
-
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -958,41 +1212,59 @@ self.addEventListener('fetch', event => {
         function saveTenant(e) {
             e.preventDefault();
             const id = document.getElementById('tenantId').value;
-            const newTenant = {
+            const amount = parseFloat(document.getElementById('inputAmount').value);
+            const phone = document.getElementById('inputPhone').value.replace(/\D/g, '');
+            const lastPaymentDate = document.getElementById('inputLastPayment').value;
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                showToast('Ingresa un monto válido mayor a 0');
+                return;
+            }
+            if (phone.length < 10) {
+                showToast('Ingresa un número de WhatsApp de al menos 10 dígitos');
+                return;
+            }
+
+            const existing = id ? rentals.find(r => r.id === id) : null;
+            const tenant = {
                 id: id || 'renta-' + Date.now(),
                 name: document.getElementById('inputName').value.trim(),
                 property: document.getElementById('inputProperty').value.trim(),
                 countryCode: document.getElementById('inputCountryCode').value.trim() || '+52',
-                phone: document.getElementById('inputPhone').value.replace(/\D/g, ''),
-                amount: parseFloat(document.getElementById('inputAmount').value),
-                lastPaymentDate: document.getElementById('inputLastPayment').value
+                phone,
+                amount,
+                lastPaymentDate,
+                extensionDate: existing ? (existing.extensionDate || '') : '',
+                extensionNote: existing ? (existing.extensionNote || '') : '',
+                accumulatedRents: existing ? Math.max(1, parseInt(existing.accumulatedRents, 10) || 1) : 1,
+                payments: existing && Array.isArray(existing.payments)
+                    ? existing.payments
+                    : [{ date: lastPaymentDate, amount: amount + INTERNET_FEE }]
             };
 
-            if (id) {
-                const idx = rentals.findIndex(r => r.id === id);
-                if (idx !== -1) rentals[idx] = newTenant;
-                saveData();
-                closeTenantModal();
-                renderList();
+            if (existing) {
+                rentals = rentals.map(r => r.id === id ? tenant : r);
                 showToast('Datos actualizados correctamente');
             } else {
-                rentals.push(newTenant);
-                saveData();
-                closeTenantModal();
-                renderList();
+                rentals.push(tenant);
                 showToast('Inquilino registrado');
             }
+            saveData();
+            closeTenantModal();
+            renderList();
         }
 
-        // Eliminación con modal de confirmación
+        // Modal Confirmar Eliminación
         function confirmDelete() {
-            document.getElementById('confirmModal').classList.remove('hidden');
-            document.getElementById('confirmModal').classList.add('flex');
+            const m = document.getElementById('confirmModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
         }
 
         function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            document.getElementById('confirmModal').classList.remove('flex');
+            const m = document.getElementById('confirmModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
         }
 
         function executeDelete() {
@@ -1005,81 +1277,206 @@ self.addEventListener('fetch', event => {
             showToast('Inquilino eliminado');
         }
 
-        // Modal de WhatsApp
+        // Modal de Prórroga / Aplazamiento de pago
+        function openExtensionModal(id) {
+            const r = rentals.find(item => item.id === id);
+            if (!r) return;
+            selectedTenantForExt = r;
+
+            const originalDue = getNextPaymentDate(r.lastPaymentDate);
+            document.getElementById('extTenantId').value = r.id;
+            document.getElementById('extTenantName').textContent = `${r.name} (${r.property})`;
+            document.getElementById('extOriginalDue').textContent = `Vencimiento original: ${formatDateReadable(originalDue)}`;
+
+            const baseDateStr = r.extensionDate || (getDaysDifference(originalDue) > 0 ? originalDue : getTodayISO());
+            const [by, bm, bd] = baseDateStr.split('-').map(Number);
+            const defaultDate = r.extensionDate ? r.extensionDate : addDaysISO(new Date(by, bm - 1, bd), 7);
+            document.getElementById('extDateInput').value = defaultDate;
+
+            const suggested = calculateSuggestedPeriods(r.lastPaymentDate, defaultDate);
+            const savedCount = Math.max(1, parseInt(r.accumulatedRents, 10) || 1);
+            document.getElementById('extRentsCount').value = Math.max(suggested, savedCount);
+            document.getElementById('extNoteInput').value = r.extensionNote || '';
+
+            document.getElementById('btnRemoveExtension').classList.toggle('hidden', !r.extensionDate);
+            updateExtensionPreview();
+
+            const m = document.getElementById('extensionModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeExtensionModal() {
+            const m = document.getElementById('extensionModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function onExtensionDateChange() {
+            if (!selectedTenantForExt) return;
+            const dateVal = document.getElementById('extDateInput').value;
+            if (!dateVal) return;
+            const suggested = calculateSuggestedPeriods(selectedTenantForExt.lastPaymentDate, dateVal);
+            const currentVal = parseInt(document.getElementById('extRentsCount').value, 10) || 1;
+            if (suggested > currentVal) {
+                document.getElementById('extRentsCount').value = suggested;
+            }
+            updateExtensionPreview();
+        }
+
+        function updateExtensionPreview() {
+            if (!selectedTenantForExt) return;
+            const rentAmount = Number(selectedTenantForExt.amount) || 0;
+            const unitMonthly = rentAmount + INTERNET_FEE;
+            const count = Math.min(12, Math.max(1, parseInt(document.getElementById('extRentsCount').value, 10) || 1));
+            const total = unitMonthly * count;
+            const dateVal = document.getElementById('extDateInput').value;
+            const suggested = calculateSuggestedPeriods(selectedTenantForExt.lastPaymentDate, dateVal);
+
+            document.getElementById('extUnitBreakdown').textContent = `${formatMoney(rentAmount)} + $${INTERNET_FEE} = ${formatMoney(unitMonthly)}`;
+            document.getElementById('extPeriodsLabel').textContent = `${count} ${count === 1 ? 'renta' : 'rentas'}`;
+            document.getElementById('extTotalPreview').textContent = `${formatMoney(total)} MXN`;
+
+            const hint = document.getElementById('extSuggestionHint');
+            if (suggested >= 2) {
+                document.getElementById('extSuggestionText').textContent = `Para esa fecha se cruzan ${suggested} periodos mensuales desde el último pago.`;
+                hint.classList.remove('hidden');
+            } else {
+                hint.classList.add('hidden');
+            }
+        }
+
+        function saveExtension(e) {
+            e.preventDefault();
+            const id = document.getElementById('extTenantId').value;
+            const newDate = document.getElementById('extDateInput').value;
+            const count = Math.min(12, Math.max(1, parseInt(document.getElementById('extRentsCount').value, 10) || 1));
+            const note = document.getElementById('extNoteInput').value.trim();
+
+            if (!newDate) {
+                showToast('Selecciona una nueva fecha de pago');
+                return;
+            }
+            const r = rentals.find(item => item.id === id);
+            if (!r) return;
+
+            r.extensionDate = newDate;
+            r.accumulatedRents = count;
+            r.extensionNote = note;
+            saveData();
+            closeExtensionModal();
+            renderList();
+            showToast(`Prórroga guardada para el ${formatDateReadable(newDate)}`);
+        }
+
+        function removeExtension() {
+            const id = document.getElementById('extTenantId').value;
+            const r = rentals.find(item => item.id === id);
+            if (!r) return;
+            r.extensionDate = '';
+            r.extensionNote = '';
+            r.accumulatedRents = 1;
+            saveData();
+            closeExtensionModal();
+            renderList();
+            showToast('Prórroga eliminada');
+        }
+
+        // Modal de WhatsApp (solo Recordatorio y Prórroga)
         function openWhatsappModal(id) {
             const r = rentals.find(item => item.id === id);
             if (!r) return;
             selectedTenantForWA = r;
-
             document.getElementById('waRecipientName').textContent = `${r.name} (${r.property})`;
             document.getElementById('waRecipientPhone').textContent = `${r.countryCode} ${r.phone}`;
-
             const status = getRentalStatus(r);
-            setWaMessageType(status.key === 'paid' ? 'receipt' : 'reminder');
-
-            const modal = document.getElementById('whatsappModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            setWaMessageType(status.hasExtension ? 'extension' : 'reminder');
+            const m = document.getElementById('whatsappModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
         }
 
         function closeWhatsappModal() {
-            const modal = document.getElementById('whatsappModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const m = document.getElementById('whatsappModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
         }
 
         function setWaMessageType(type) {
             currentWaType = type;
-            const btnReminder = document.getElementById('waTypeReminder');
-            const btnReceipt = document.getElementById('waTypeReceipt');
-            const textarea = document.getElementById('waMessageText');
-
-            if (type === 'reminder') {
-                btnReminder.className = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-green-500 bg-green-50 text-green-700 transition text-center';
-                btnReceipt.className = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-gray-200 bg-white text-gray-500 transition text-center';
-            } else {
-                btnReceipt.className = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-green-500 bg-green-50 text-green-700 transition text-center';
-                btnReminder.className = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-gray-200 bg-white text-gray-500 transition text-center';
-            }
-
+            const activeReminder = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-green-500 bg-green-50 text-green-700 transition text-center';
+            const activeExtension = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-indigo-500 bg-indigo-50 text-indigo-700 transition text-center';
+            const inactive = 'py-2 px-3 rounded-xl text-xs font-semibold border-2 border-gray-200 bg-white text-gray-500 transition text-center';
+            document.getElementById('waTypeReminder').className = type === 'reminder' ? activeReminder : inactive;
+            document.getElementById('waTypeExtension').className = type === 'extension' ? activeExtension : inactive;
             if (!selectedTenantForWA) return;
-            const r = selectedTenantForWA;
-            const nextDate = formatDateReadable(getNextPaymentDate(r.lastPaymentDate));
-            const lastDate = formatDateReadable(r.lastPaymentDate);
-            const rentAmount = Number(r.amount) || 0;
-            const totalAmount = rentAmount + INTERNET_FEE;
-            const amountStr = formatMoney(totalAmount);
 
+            const r = selectedTenantForWA;
+            const status = getRentalStatus(r);
+            const nextDate = formatDateReadable(status.nextPayment);
+            const rentAmount = Number(r.amount) || 0;
+            const unitMonthly = rentAmount + INTERNET_FEE;
+            const periods = status.periodsDue || 1;
+            const totalAccumulated = unitMonthly * periods;
+            const unitStr = formatMoney(unitMonthly);
+            const rentStr = formatMoney(rentAmount);
+            const totalStr = formatMoney(totalAccumulated);
+            const extNotePart = r.extensionNote ? ` Motivo: ${r.extensionNote}.` : '';
+
+            // Todos los mensajes omiten el nombre del inquilino
             if (type === 'reminder') {
-                textarea.value = `Este es un mensaje automático para recordarte que tu renta mensual por la cantidad de *${amountStr} MXN* tiene como fecha de pago el *${nextDate}*. Quedo atento a tu confirmación. ¡Gracias!`;
+                if (periods >= 2) {
+                    const extPart = status.hasExtension
+                        ? ` Tu nueva fecha de pago por prórroga es el *${nextDate}*.`
+                        : ` Fecha límite de pago: *${nextDate}*.`;
+                    document.getElementById('waMessageText').value =
+                        `Hola, te recordamos que tienes *${periods} rentas acumuladas* (Renta ${rentStr} + $${INTERNET_FEE} int. = ${unitStr} c/u) con un *total acumulado de ${totalStr} MXN*.${extPart} ¡Gracias!`;
+                } else {
+                    const extPart = status.hasExtension
+                        ? `con nueva fecha de pago por prórroga el *${nextDate}*`
+                        : `vence el *${nextDate}*`;
+                    document.getElementById('waMessageText').value =
+                        `Hola, te recordamos que tu renta mensual de *${unitStr} MXN* ${extPart}. ¡Gracias!`;
+                }
             } else {
-                textarea.value = `Hola ${r.name}, confirmo que he recibido su pago de renta de *${r.property}* (incluye $${INTERNET_FEE} de internet) por la cantidad de *${amountStr} MXN* con fecha del *${lastDate}*. Su próximo pago mensual quedará programado para el *${nextDate}*. ¡Muchas gracias!`;
+                if (periods >= 2) {
+                    document.getElementById('waMessageText').value =
+                        `Hola, confirmamos la prórroga de pago con nueva fecha para el *${nextDate}*. Tienes *${periods} rentas acumuladas* (Renta ${rentStr} + $${INTERNET_FEE} int. = ${unitStr} c/u) con un *total acumulado de ${totalStr} MXN*.${extNotePart} ¡Gracias!`;
+                } else {
+                    document.getElementById('waMessageText').value =
+                        `Hola, confirmamos la prórroga de tu pago de renta de *${unitStr} MXN* con nueva fecha para el *${nextDate}*.${extNotePart} ¡Gracias!`;
+                }
             }
         }
 
         function launchWhatsApp() {
             if (!selectedTenantForWA) return;
             const code = (selectedTenantForWA.countryCode || '+52').replace(/\D/g, '');
-            const phone = selectedTenantForWA.phone.replace(/\D/g, '');
-            const fullNumber = `${code}${phone}`;
-            const message = encodeURIComponent(document.getElementById('waMessageText').value.trim());
-
-            const url = `https://wa.me/${fullNumber}?text=${message}`;
-            window.open(url, '_blank');
+            const phone = (selectedTenantForWA.phone || '').replace(/\D/g, '');
+            if (phone.length < 10) {
+                showToast('Número de WhatsApp inválido');
+                return;
+            }
+            const msg = encodeURIComponent(document.getElementById('waMessageText').value.trim());
+            const url = `https://wa.me/${code}${phone}?text=${msg}`;
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) {
+                location.href = url;
+            }
             closeWhatsappModal();
         }
 
-        // --- MODAL EXPORTAR / CREAR APK ---
+        // Modal APK y Respaldo de Datos
         function openApkModal() {
-            const modal = document.getElementById('apkModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const m = document.getElementById('apkModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
         }
 
         function closeApkModal() {
-            const modal = document.getElementById('apkModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const m = document.getElementById('apkModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
         }
 
         function triggerFileDownload(filename, content, mimeType) {
@@ -1094,6 +1491,39 @@ self.addEventListener('fetch', event => {
             URL.revokeObjectURL(url);
         }
 
+        function exportBackupJson() {
+            triggerFileDownload(
+                `renta-facil-respaldo-${getTodayISO()}.json`,
+                JSON.stringify({ version: 2, rentals }, null, 2),
+                'application/json'
+            );
+            showToast('Respaldo JSON exportado');
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(String(reader.result || '{}'));
+                    const list = Array.isArray(data) ? data : data.rentals;
+                    if (!Array.isArray(list)) {
+                        showToast('Archivo JSON inválido');
+                        return;
+                    }
+                    rentals = list;
+                    saveData();
+                    renderList();
+                    showToast('Respaldo importado correctamente');
+                } catch (_) {
+                    showToast('No se pudo leer el archivo JSON');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
         function downloadManifest() {
             triggerFileDownload('manifest.json', JSON.stringify(MANIFEST_OBJECT, null, 2), 'application/json');
             showToast('manifest.json descargado');
@@ -1104,16 +1534,14 @@ self.addEventListener('fetch', event => {
             showToast('sw.js descargado');
         }
 
-        // Generar y descargar ícono PNG (192x192 o 512x512) desde el SVG para PWABuilder
         function downloadPngIcon(size) {
             const img = new Image();
-            img.onload = function () {
+            img.onload = () => {
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
                 canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, size, size);
-                canvas.toBlob(function (blob) {
+                canvas.getContext('2d').drawImage(img, 0, 0, size, size);
+                canvas.toBlob(blob => {
                     if (!blob) return;
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
@@ -1129,16 +1557,17 @@ self.addEventListener('fetch', event => {
             img.src = PWA_ICON_BASE64;
         }
 
-        // Inicialización de la aplicación
+        // Inicialización al cargar la página
         document.addEventListener('DOMContentLoaded', () => {
-            injectDynamicManifest();
             registerServiceWorker();
-
-            const dateOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-            const formattedToday = new Date().toLocaleDateString('es-MX', dateOptions);
+            const formattedToday = new Date().toLocaleDateString('es-MX', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
             document.getElementById('currentDateDisplay').textContent =
                 formattedToday.charAt(0).toUpperCase() + formattedToday.slice(1);
-
             loadData();
             renderList();
             updateNotificationUI();

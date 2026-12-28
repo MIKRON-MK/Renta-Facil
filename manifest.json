@@ -1,9 +1,10 @@
 {
   "id": "renta-facil",
-  "name": "Renta Facil",
-  "short_name": "Renta Facil",
-  "description": "Renta Facil: control mensual de alquileres con alertas 3 días antes y envío por WhatsApp.",
+  "name": "Renta Fácil",
+  "short_name": "Renta Fácil",
+  "description": "Renta Fácil: control mensual de alquileres con alertas 3 días antes y envío por WhatsApp.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f3f4f6",
