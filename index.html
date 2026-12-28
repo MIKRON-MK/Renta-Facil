@@ -97,7 +97,7 @@
             </div>
 
             <!-- Panel de Resumen en Tiempo Real -->
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-3 gap-2.5 mb-2.5">
                 <!-- Total Cobrado Mes -->
                 <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
                     <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-emerald-100 font-medium">Cobrado mes</p>
@@ -118,6 +118,28 @@
                         <span id="summaryOverdue">0</span>
                         <i class="fa-solid fa-triangle-exclamation text-rose-200 text-xs"></i>
                     </p>
+                </div>
+            </div>
+
+            <!-- Categorías Superiores: Sumatorias de RENTA e INTERNET ($100 por inquilino) -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-black/20 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 border border-white/20 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-rose-100 font-semibold">RENTA</p>
+                        <p class="text-base sm:text-lg font-extrabold text-white mt-0.5" id="summaryRentTotal">$0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                        <i class="fa-solid fa-house text-sm"></i>
+                    </div>
+                </div>
+                <div class="bg-black/20 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 border border-white/20 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-rose-100 font-semibold">INTERNET</p>
+                        <p class="text-base sm:text-lg font-extrabold text-white mt-0.5" id="summaryInternetTotal">$0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-white shrink-0">
+                        <i class="fa-solid fa-wifi text-sm"></i>
+                    </div>
                 </div>
             </div>
         </header>
@@ -362,6 +384,7 @@
     <script>
         // Clave para almacenamiento local
         const STORAGE_KEY = 'control_alquileres_data_v1';
+        const INTERNET_FEE = 100; // Cargo mensual fijo de internet por inquilino ($100 MXN)
 
         // Estado de la aplicación
         let rentals = [];
@@ -504,14 +527,17 @@ self.addEventListener('fetch', event => {
 
         // Almacenamiento local y datos de ejemplo
         function loadData() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    rentals = JSON.parse(saved);
-                    return;
-                } catch (e) {
-                    rentals = [];
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        rentals = parsed;
+                        return;
+                    }
                 }
+            } catch (e) {
+                console.warn('No se pudo leer localStorage:', e);
             }
             // Datos de ejemplo para probar alertas (vencido, en 2 días, en 3 días y al corriente)
             const today = new Date();
@@ -557,7 +583,29 @@ self.addEventListener('fetch', event => {
         }
 
         function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(rentals));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(rentals));
+            } catch (e) {
+                console.error('Error al guardar en localStorage:', e);
+            }
+        }
+
+        // Mostrar notificación tipo Toast en pantalla
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            if (!toast || !toastMessage) return;
+
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
         }
 
         // Sistema de Notificaciones (3 días antes)
@@ -707,13 +755,19 @@ self.addEventListener('fetch', event => {
             const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             
             let totalCollected = 0;
+            let totalRent = 0;
+            let totalInternet = 0;
             let countOverdue = 0;
             let countUpcoming = 0;
             let countPaid = 0;
 
             rentals.forEach(r => {
+                const rentAmount = Number(r.amount) || 0;
+                totalRent += rentAmount;
+                totalInternet += INTERNET_FEE;
+
                 if (r.lastPaymentDate && r.lastPaymentDate.startsWith(currentMonthPrefix)) {
-                    totalCollected += Number(r.amount) || 0;
+                    totalCollected += rentAmount + INTERNET_FEE;
                 }
                 const status = getRentalStatus(r);
                 if (status.key === 'overdue') countOverdue++;
@@ -722,6 +776,8 @@ self.addEventListener('fetch', event => {
             });
 
             document.getElementById('summaryCollected').textContent = formatMoney(totalCollected);
+            document.getElementById('summaryRentTotal').textContent = formatMoney(totalRent);
+            document.getElementById('summaryInternetTotal').textContent = formatMoney(totalInternet);
             document.getElementById('summaryUpcoming').textContent = countUpcoming;
             document.getElementById('summaryOverdue').textContent = countOverdue;
 
@@ -790,6 +846,7 @@ self.addEventListener('fetch', event => {
             filtered.forEach(item => {
                 const card = document.createElement('div');
                 card.className = `bg-white rounded-2xl p-4 shadow-sm border border-gray-100 border-l-4 ${item.status.borderClass} transition`;
+                const totalMonthly = (Number(item.amount) || 0) + INTERNET_FEE;
 
                 card.innerHTML = `
                     <div class="flex justify-between items-start gap-2 mb-2.5">
@@ -797,10 +854,12 @@ self.addEventListener('fetch', event => {
                             <h3 class="font-bold text-gray-900 text-base truncate">${escapeHTML(item.name)}</h3>
                             <p class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                                 <i class="fa-solid fa-door-open text-gray-400"></i> ${escapeHTML(item.property)}
+                                <span class="text-gray-400">·</span>
+                                <span class="text-gray-600 font-medium">Renta ${formatMoney(item.amount)} + $${INTERNET_FEE} int.</span>
                             </p>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="block text-base font-extrabold text-gray-900">${formatMoney(item.amount)}</span>
+                            <span class="block text-base font-extrabold text-gray-900">${formatMoney(totalMonthly)}</span>
                             <span class="inline-block mt-1 px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${item.status.badgeClass}">
                                 ${item.status.label}
                             </span>
@@ -912,15 +971,17 @@ self.addEventListener('fetch', event => {
             if (id) {
                 const idx = rentals.findIndex(r => r.id === id);
                 if (idx !== -1) rentals[idx] = newTenant;
+                saveData();
+                closeTenantModal();
+                renderList();
                 showToast('Datos actualizados correctamente');
             } else {
                 rentals.push(newTenant);
+                saveData();
+                closeTenantModal();
+                renderList();
                 showToast('Inquilino registrado');
             }
-
-            saveData();
-            closeTenantModal();
-            renderList();
         }
 
         // Eliminación con modal de confirmación
@@ -985,12 +1046,14 @@ self.addEventListener('fetch', event => {
             const r = selectedTenantForWA;
             const nextDate = formatDateReadable(getNextPaymentDate(r.lastPaymentDate));
             const lastDate = formatDateReadable(r.lastPaymentDate);
-            const amountStr = formatMoney(r.amount);
+            const rentAmount = Number(r.amount) || 0;
+            const totalAmount = rentAmount + INTERNET_FEE;
+            const amountStr = formatMoney(totalAmount);
 
             if (type === 'reminder') {
-                textarea.value = `Hola ${r.name}, le saludo cordialmente. Le recuerdo que su renta mensual correspondiente a *${r.property}* por la cantidad de *${amountStr} MXN* tiene como fecha de pago el *${nextDate}*. Quedo atento a su confirmación. ¡Gracias!`;
+                textarea.value = `Este es un mensaje automático para recordarte que tu renta mensual por la cantidad de *${amountStr} MXN* tiene como fecha de pago el *${nextDate}*. Quedo atento a tu confirmación. ¡Gracias!`;
             } else {
-                textarea.value = `Hola ${r.name}, confirmo que he recibido su pago de renta de *${r.property}* por la cantidad de *${amountStr} MXN* con fecha del *${lastDate}*. Su próximo pago mensual quedará programado para el *${nextDate}*. ¡Muchas gracias!`;
+                textarea.value = `Hola ${r.name}, confirmo que he recibido su pago de renta de *${r.property}* (incluye $${INTERNET_FEE} de internet) por la cantidad de *${amountStr} MXN* con fecha del *${lastDate}*. Su próximo pago mensual quedará programado para el *${nextDate}*. ¡Muchas gracias!`;
             }
         }
 
